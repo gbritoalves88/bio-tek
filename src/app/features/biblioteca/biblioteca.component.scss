@@ -849,6 +849,49 @@
   }
 }
 
+// ===== TÍTULOS E AUTORES LONGOS NA BIBLIOTECA =====
+
+// Cards horizontais: Mais adicionados e Recomendados
+.livro-card .livro-titulo,
+.livro-card .livro-autor {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+
+  min-width: 0;
+  max-width: 100%;
+}
+
+// Grid principal da Biblioteca
+.book-card .book-info .book-title,
+.book-card .book-info .book-author {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+
+  min-width: 0;
+  max-width: 100%;
+}
+
+// Preservar proporção das capas
+.livro-card .livro-capa,
+.book-card .book-cover {
+  flex-shrink: 0;
+  display: block;
+  height: auto;
+  object-fit: cover;
+}
+
 // ===== KEYFRAMES =====
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(12px); }
