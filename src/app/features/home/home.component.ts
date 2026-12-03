@@ -413,9 +413,9 @@ modalAvaliacaoAberto = false;
         this.modoProgresso = 'paginas';
       }
 
-      this.paginaAtual = this.livroAtual?.paginaAtual || null;
-      this.totalPaginas = this.livroAtual?.totalPaginas || null;
-      this.progressoInput = this.livroAtual?.progresso || null;
+      this.paginaAtual = this.livroAtual?.paginaAtual ?? null;
+      this.totalPaginas = this.livroAtual?.totalPaginas ?? null;
+      this.progressoInput = this.livroAtual?.progresso ?? null;
       this.posicaoAtualInput = '';
       this.duracaoTotalInput = '';
     }
@@ -434,71 +434,75 @@ modalAvaliacaoAberto = false;
       const minAtual = this.parseHHMM(this.posicaoAtualInput);
       const minTotal = this.parseHHMM(this.duracaoTotalInput);
 
-      if (minAtual === null && this.posicaoAtualInput) {
+      if (minAtual === null && this.posicaoAtualInput.trim()) {
         this.alertService.warning('Posição atual inválida');
         return;
       }
-      if (minTotal === null && this.duracaoTotalInput) {
+      if (minTotal === null && this.duracaoTotalInput.trim()) {
         this.alertService.warning('Duração total inválida');
         return;
       }
-      if (minAtual !== null && minTotal !== null && minAtual > minTotal) {
+
+      const minutoFinal = minAtual ?? this.livroAtual.minutoAtual ?? null;
+      const totalFinal = minTotal ?? this.livroAtual.totalMinutos ?? null;
+
+      if (minTotal !== null && minTotal <= 0) {
+        this.alertService.warning('A duração total deve ser maior que zero');
+        return;
+      }
+      if (minutoFinal !== null && totalFinal !== null && minutoFinal > totalFinal) {
         this.alertService.warning('A posição não pode ser maior que a duração');
         return;
       }
 
-      // ✅ Só envia minutoAtual se AUMENTOU
-      if (minAtual !== null && minAtual > (this.livroAtual.minutoAtual ?? 0)) {
+      // A posição pode avançar ou retroceder. Só omitimos se não houve alteração.
+      if (minAtual !== null && minAtual !== (this.livroAtual.minutoAtual ?? null)) {
         dados.minutoAtual = minAtual;
       }
 
-      // ✅ Só envia totalMinutos se mudou
-      if (minTotal !== null && minTotal !== (this.livroAtual.totalMinutos ?? 0)) {
+      if (minTotal !== null && minTotal !== (this.livroAtual.totalMinutos ?? null)) {
         dados.totalMinutos = minTotal;
       }
 
-      if (dados.minutoAtual && dados.totalMinutos) {
-        progresso = Math.round((dados.minutoAtual / dados.totalMinutos) * 100);
-      } else if (dados.minutoAtual && this.livroAtual.totalMinutos) {
-        progresso = Math.round((dados.minutoAtual / this.livroAtual.totalMinutos) * 100);
-      } else if (dados.totalMinutos && this.livroAtual.minutoAtual) {
-        progresso = Math.round((this.livroAtual.minutoAtual / dados.totalMinutos) * 100);
+      if (minutoFinal !== null && totalFinal !== null && totalFinal > 0) {
+        progresso = Math.max(0, Math.min(100, Math.round((minutoFinal / totalFinal) * 100)));
       }
     } else if (this.modoProgresso === 'paginas') {
-      // ✅ Só envia paginaAtual se AUMENTOU
-      if (this.paginaAtual != null && this.paginaAtual > (this.livroAtual.paginaAtual ?? 0)) {
+      // A página escolhida é salva mesmo quando for menor que a posição anterior.
+      if (this.paginaAtual !== null &&
+          this.paginaAtual !== (this.livroAtual.paginaAtual ?? null)) {
         dados.paginaAtual = this.paginaAtual;
       }
 
-      // ✅ Só envia totalPaginas se mudou
-      if (this.totalPaginas != null && this.totalPaginas !== (this.livroAtual.totalPaginas ?? 0)) {
+      if (this.totalPaginas !== null &&
+          this.totalPaginas !== (this.livroAtual.totalPaginas ?? null)) {
         dados.totalPaginas = this.totalPaginas;
       }
 
-      // Calcula progresso se tiver os dois valores
-      const pagAtual = dados.paginaAtual ?? this.livroAtual.paginaAtual;
-      const pagTotal = dados.totalPaginas ?? this.livroAtual.totalPaginas;
-      if (pagAtual && pagTotal) {
-        progresso = Math.round((pagAtual / pagTotal) * 100);
+      const paginaFinal = this.paginaAtual ?? this.livroAtual.paginaAtual ?? null;
+      const totalFinal = this.totalPaginas ?? this.livroAtual.totalPaginas ?? null;
+
+      if (paginaFinal !== null && totalFinal !== null && totalFinal > 0) {
+        progresso = Math.max(0, Math.min(100, Math.round((paginaFinal / totalFinal) * 100)));
       }
-    } else {
-      // ✅ Modo % — só envia se AUMENTOU
-      if (this.progressoInput != null) {
-        const valor = Math.max(0, Math.min(100, Math.floor(Number(this.progressoInput))));
-        if (!isNaN(valor) && valor > (this.livroAtual.progresso ?? 0)) {
-          progresso = valor;
-        }
+    } else if (this.progressoInput !== null) {
+      // Percentual também aceita qualquer direção, inclusive voltar para 0%.
+      const valor = Math.max(0, Math.min(100, Math.floor(Number(this.progressoInput))));
+      if (!Number.isNaN(valor)) {
+        progresso = valor;
       }
     }
 
-    if (progresso !== undefined) dados.progresso = progresso;
+    if (progresso !== undefined &&
+        progresso !== (this.livroAtual.progresso ?? null)) {
+      dados.progresso = progresso;
+    }
 
     const temComentario = this.fraseAtividade && this.fraseAtividade.trim();
     if (temComentario) dados.frase = this.fraseAtividade.trim();
 
-    // 🛡️ Se NÃO tem nada pra atualizar, não faz request e avisa o usuário
     if (Object.keys(dados).length === 0) {
-      this.alertService.warning('Nenhum avanço de leitura detectado. O progresso só conta quando você avança.');
+      this.alertService.warning('Nenhuma alteração de progresso foi detectada.');
       return;
     }
 
@@ -509,7 +513,9 @@ modalAvaliacaoAberto = false;
         this.carregarStreak();
         this.fraseAtividade = '';
         this.alertService.success('Progresso atualizado!');
-        this.analyticsService.logUpdateProgress(progresso || 0);
+        this.analyticsService.logUpdateProgress(
+          progresso ?? dados.progresso ?? this.livroAtual?.progresso ?? 0
+        );
 
         if (temComentario) {
           this.fecharLendoAgora();
@@ -1082,20 +1088,26 @@ modalAvaliacaoAberto = false;
 
     const dados: any = {};
 
-    if (p.progresso != null && p.progresso > (this.livroAtual.progresso ?? 0)) {
+    // O salvamento automático deve acompanhar a posição real, inclusive retrocessos.
+    if (p.progresso != null &&
+        p.progresso !== (this.livroAtual.progresso ?? null)) {
       dados.progresso = p.progresso;
     }
 
-    // 🆕 CFI do EPUB
-    if (p.cfi) {
+    // O CFI é a posição exata do EPUB, inclusive quando o usuário volta.
+    if (typeof p.cfi === 'string' &&
+        p.cfi.length > 0 &&
+        p.cfi !== this.livroAtual.cfi) {
       dados.cfi = p.cfi;
     }
 
-    if (p.paginaAtual != null && p.paginaAtual > (this.livroAtual.paginaAtual ?? 0)) {
+    if (p.paginaAtual != null &&
+        p.paginaAtual !== (this.livroAtual.paginaAtual ?? null)) {
       dados.paginaAtual = p.paginaAtual;
     }
 
-    if (p.totalPaginas != null && p.totalPaginas !== (this.livroAtual.totalPaginas ?? 0)) {
+    if (p.totalPaginas != null &&
+        p.totalPaginas !== (this.livroAtual.totalPaginas ?? null)) {
       dados.totalPaginas = p.totalPaginas;
     }
 
@@ -1104,9 +1116,9 @@ modalAvaliacaoAberto = false;
     this.homeService.atualizarProgresso(this.livroAtual.id, dados).subscribe({
       next: () => {
         if (dados.progresso !== undefined) this.livroAtual!.progresso = dados.progresso;
-        if (dados.cfi) this.livroAtual!.cfi = dados.cfi;
-        if (dados.paginaAtual) this.livroAtual!.paginaAtual = dados.paginaAtual;
-        if (dados.totalPaginas) this.livroAtual!.totalPaginas = dados.totalPaginas;
+        if (dados.cfi !== undefined) this.livroAtual!.cfi = dados.cfi;
+        if (dados.paginaAtual !== undefined) this.livroAtual!.paginaAtual = dados.paginaAtual;
+        if (dados.totalPaginas !== undefined) this.livroAtual!.totalPaginas = dados.totalPaginas;
 
         this.homeService.limparCache();
         this.carregarDashboard(false);

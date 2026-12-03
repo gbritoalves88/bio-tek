@@ -429,7 +429,7 @@ export class LeitorComponent implements OnInit, OnDestroy {
       this.leitorService.emitirProgresso({
         paginaAtual: this.tipo === 'pdf' ? paginaAtualPdf : null,
         totalPaginas: this.tipo === 'pdf' ? totalPaginasPdf : null,
-        progresso: progressoFinal || null,
+        progresso: progressoFinal ?? null,
         cfi: this.tipo === 'epub' ? cfiFinal : null
       });
     }
