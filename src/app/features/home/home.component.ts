@@ -933,19 +933,23 @@ modalAvaliacaoAberto = false;
     const paginaInicial = this.livroAtual.paginaAtual ?? 1;
     const cfiInicial = this.livroAtual.cfi ?? undefined;
 
-    // 🆕 Compatibilidade com arquivos antigos (sem prefixo)
+    // Compatibilidade com arquivos antigos (sem prefixo)
     const match = valor.match(/^(pdf|epub):\/\/(.+)$/);
+
     if (!match) {
-      const tipo: 'pdf' | 'epub' = valor.toLowerCase().endsWith('.epub') ? 'epub' : 'pdf';
+      const tipo: 'pdf' | 'epub' =
+        valor.toLowerCase().endsWith('.epub') ? 'epub' : 'pdf';
+
       this.leitorService.setArquivo(
         valor,
         this.livroAtual.id,
         tipo,
         progressoInicial,
         paginaInicial,
-        cfiInicial, // cfiInicial
-        this.livroAtual.titulo // 🆕 Passa o título do livro
+        cfiInicial,
+        this.livroAtual.titulo
       );
+
       return;
     }
 
@@ -959,8 +963,8 @@ modalAvaliacaoAberto = false;
       tipo,
       progressoInicial,
       paginaInicial,
-      undefined, // cfiInicial
-      this.livroAtual.titulo // 🆕 Passa o título do livro
+      cfiInicial, // CORRIGIDO: não descartar o CFI
+      this.livroAtual.titulo
     );
   }
 
