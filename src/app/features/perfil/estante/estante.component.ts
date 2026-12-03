@@ -105,6 +105,7 @@ export class EstanteComponent implements  OnInit, OnChanges {
   ngOnInit(): void {
     const usuarioLogado = JSON.parse(localStorage.getItem('usuario') || '{}');
     this.meuId = usuarioLogado.id || '';
+    this.atualizarLivrosComPrivacidade(this.livrosPerfil);
 
     if (this.usuarioId) {
       this.carregarPrateleiras();
@@ -113,7 +114,8 @@ export class EstanteComponent implements  OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['livrosPerfil']) {
-      this.livros = this.livrosPerfil || [];
+      this.atualizarLivrosComPrivacidade(this.livrosPerfil);
+
       this.paginaAtual = 1;
       this.cdr.markForCheck();
     }
@@ -126,7 +128,7 @@ export class EstanteComponent implements  OnInit, OnChanges {
     // 🆕 Força a atualização do cache ao entrar na tela
     this.perfilService.getPerfilCompleto(this.usuarioId, true).subscribe({
       next: (data) => {
-        this.livros = data.livros || [];
+        this.atualizarLivrosComPrivacidade(data.livros);
         this.carregando = false;
         this.paginaAtual = 1;
         this.cdr.markForCheck();
@@ -860,7 +862,7 @@ deletarComentario(id: string): void {
 
     request$.subscribe({
       next: (data) => {
-        this.prateleiras = data;
+        this.prateleiras = this.aplicarResumoPrateleiras(data || []);
         this.carregandoPrateleiras = false;
         this.cdr.markForCheck();
       },
@@ -1425,5 +1427,53 @@ enviarComentarioNoGrupo(): void {
   });
 
 }
+
+
+  // Verifica se a estante pertence ao usuário logado
+  private ehMinhaEstante(): boolean {
+    return !!this.meuId &&
+           !!this.usuarioId &&
+           this.usuarioId === this.meuId;
+  }
+
+  // Aplica a regra de privacidade aos livros recebidos
+  private atualizarLivrosComPrivacidade(
+    livros: LivroDoUsuario[] | null | undefined
+  ): void {
+    const lista = livros || [];
+
+    this.livros = this.ehMinhaEstante()
+      ? [...lista]
+      : lista.filter(livro => livro.publico !== false);
+
+    // Atualiza capas e quantidades das prateleiras
+    this.prateleiras = this.aplicarResumoPrateleiras(this.prateleiras);
+  }
+
+  // Evita mostrar capas e quantidades de livros privados
+  // nos cards das prateleiras de outros usuários
+  private aplicarResumoPrateleiras(
+    prateleiras: Prateleira[]
+  ): Prateleira[] {
+    if (this.ehMinhaEstante()) {
+      return prateleiras;
+    }
+
+    return (prateleiras || []).map(prateleira => {
+      const livrosVisiveis = this.livros.filter(
+        livro => livro.idColecao === prateleira.id
+      );
+
+      return {
+        ...prateleira,
+        capas: livrosVisiveis
+          .slice(0, 3)
+          .map(livro =>
+            livro.imagem || 'assets/capas/perfilSemFoto.png'
+          ),
+        totalLivros: livrosVisiveis.length
+      };
+    });
+  }
 
 }
