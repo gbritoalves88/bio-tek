@@ -787,6 +787,79 @@
   margin-top: 3px;
 }
 
+// ===== TEXTOS LONGOS NOS CARDS DA COMUNIDADE =====
+
+// Permite que as áreas de texto encolham corretamente
+.livro-info-destaque,
+.livro-info-padrao,
+.livro-info-concluido,
+.livro-info-avaliado {
+  flex: 1 1 0%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+// Quebra automática de título e autor nos quatro tipos de cards
+.titulo-destaque,
+.autor-destaque,
+.titulo-padrao,
+.autor-padrao,
+.titulo-concluido,
+.autor-concluido,
+.titulo-avaliado,
+.autor-avaliado {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+// ===== PRESERVAR PROPORÇÃO DAS CAPAS NOS CARDS =====
+
+.capa-destaque,
+.capa-padrao,
+.capa-concluido,
+.capa-avaliado {
+  flex-shrink: 0;
+  align-self: flex-start;
+  object-fit: cover;
+}
+
+// ===== TEXTOS LONGOS NO BOTTOM SHEET DA COMUNIDADE =====
+
+.comunidade-livro {
+  align-items: flex-start;
+
+  .info {
+    flex: 1 1 0%;
+    min-width: 0;
+    max-width: 100%;
+
+    > strong,
+    > span,
+    > p {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: normal;
+    }
+  }
+
+  // Preserva o tamanho e a proporção da capa
+  > .capa-grande {
+    width: 100px;
+    height: 140px;
+    min-width: 100px;
+    flex-shrink: 0;
+    align-self: flex-start;
+    object-fit: cover;
+  }
+}
+
 
 // ===== RESPONSIVO =====
 @media (max-width: 768px) {

@@ -128,7 +128,7 @@
 <!-- ============================================================ -->
 <app-bottom-sheet [aberto]="bottomSheetLivroAberto" (fechar)="fecharBottomSheetLivro()">
   <ng-container *ngIf="livroSelecionado">
-    <div class="bottom-sheet-header">
+    <div class="bottom-sheet-header livro-selecionado-header">
       <h3>{{ livroSelecionado.titulo || 'Livro' }}</h3>
       <button class="bottom-sheet-close" (click)="fecharBottomSheetLivro()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -314,7 +314,7 @@
 <app-bottom-sheet [aberto]="comentariosAberto" (fechar)="fecharComentarios()">
   <ng-container *ngIf="etapaComentarios === 'lista'">
     <!-- ========== TELA 1: LISTA DE AÇÕES ========== -->
-    <div class="bottom-sheet-header">
+    <div class="bottom-sheet-header livro-selecionado-header">
       <h3>💬 {{ livroComentarioTitulo || 'Livro' }}</h3>
       <button class="bottom-sheet-close" (click)="fecharComentarios()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
